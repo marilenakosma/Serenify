@@ -1,104 +1,90 @@
-import { useState,useRef } from 'react';
+import { useState, useRef } from 'react';
 
 export const useActivityTimer = () => {
-
-  const [isActive,setIsActive] = useState(false);
+  const [isActive, setIsActive] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const [timeRemaining,setTimeRemaining] = useState(0);
-  const [progress,setProgress] = useState(0);
-  const [isCompleted,setIsCompleted] = useState(false);
+  const [timeRemaining, setTimeRemaining] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [isCompleted, setIsCompleted] = useState(false);
 
   const intervalRef = useRef(null);
-  //const phaseIntervalRef = useRef(null);
-  //const phaseTimeoutsRef = useRef([]);
+  const remainingRef = useRef(0);
+  const totalSecondsRef = useRef(0);
 
-    const startTimer = (durationInMinutes, onComplete) => {
+  const clearTimerInterval = () => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  };
+
+  const runInterval = (onComplete) => {
+    clearTimerInterval();
+
+    intervalRef.current = setInterval(() => {
+      if (remainingRef.current <= 1) {
+        remainingRef.current = 0;
+        setTimeRemaining(0);
+        setProgress(100);
+        completeTimer();
+        onComplete?.();
+        return;
+      }
+
+      remainingRef.current -= 1;
+      const total = totalSecondsRef.current || 1;
+      const newProgress = ((total - remainingRef.current) / total) * 100;
+
+      setTimeRemaining(remainingRef.current);
+      setProgress(newProgress);
+    }, 1000);
+  };
+
+  const startTimer = (durationInMinutes, onComplete) => {
+    const totalSeconds = durationInMinutes * 60;
+    totalSecondsRef.current = totalSeconds;
+    remainingRef.current = totalSeconds;
+
     setIsActive(true);
     setIsCompleted(false);
     setIsPaused(false);
-    const totalSeconds = durationInMinutes * 60;
     setTimeRemaining(totalSeconds);
     setProgress(0);
 
-    intervalRef.current = setInterval(() => {
-      setTimeRemaining(prev => {
-        if(prev <= 1) {
-          completeTimer();
-          onComplete?.();
-          return 0;
-        }
-
-        const newTimeRemaining = prev - 1;
-        const newProgress = ((totalSeconds - newTimeRemaining) / totalSeconds) * 100;
-        setProgress(newProgress);
-
-        return newTimeRemaining;
-      });
-    }, 1000);
-
-
-   // if (onPhaseChange) {
-   //   onPhaseChange();
-   // }
+    runInterval(onComplete);
   };
 
   const pauseTimer = () => {
     setIsPaused(true);
-    
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
+    clearTimerInterval();
   };
 
   const resumeTimer = (durationInMinutes, onComplete) => {
+    if (!totalSecondsRef.current) {
+      totalSecondsRef.current = durationInMinutes * 60;
+    }
     setIsPaused(false);
-    
-    intervalRef.current = setInterval(() => {
-      setTimeRemaining(prev => {
-        if(prev <= 1) {
-          completeTimer();
-          onComplete?.();
-          return 0;
-        }
-        
-        const totalSeconds = durationInMinutes * 60;
-        const newTimeRemaining = prev - 1;
-        const newProgress = ((totalSeconds - newTimeRemaining) / totalSeconds) * 100;
-        setProgress(newProgress);
-
-        return newTimeRemaining;
-      });
-    }, 1000);
-
-
-    //if (onPhaseChange) {
-   //   onPhaseChange();
-   // }
+    runInterval(onComplete);
   };
 
   const completeTimer = () => {
     setIsCompleted(true);
     setIsPaused(false);
-    
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
+    clearTimerInterval();
   };
 
   const stopTimer = () => {
+    clearTimerInterval();
+    remainingRef.current = 0;
+    totalSecondsRef.current = 0;
     setIsActive(false);
     setIsPaused(false);
     setIsCompleted(false);
     setTimeRemaining(0);
     setProgress(0);
-    
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
   };
 
   return {
-
     isActive,
     isPaused,
     isCompleted,
@@ -109,8 +95,6 @@ export const useActivityTimer = () => {
     resumeTimer,
     completeTimer,
     stopTimer,
-   // setPhaseTimeouts,
-  //  setPhaseInterval,
   };
 };
 

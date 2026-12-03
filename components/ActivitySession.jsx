@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { View, StyleSheet, Animated, Easing } from 'react-native';
+import { View, StyleSheet, Animated, Easing, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import LottieView from 'lottie-react-native';
 import ThemedText from './ThemedText';
@@ -12,7 +12,9 @@ import {
   ReanimatedLogLevel,
 } from 'react-native-reanimated';
 
-const AnimatedLottieView = Animated.createAnimatedComponent(LottieView);
+const AnimatedLottieView = Platform.OS === 'web'
+  ? LottieView
+  : Animated.createAnimatedComponent(LottieView);
 
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
@@ -161,11 +163,20 @@ const ActivitySession = ({
         <ContinuousConfetti />
       )}
 
-      <AnimatedLottieView
-        source={animationSource}
-        progress={animationProgress}
-        style={[styles.animation, animationStyle]}
-      />
+      {Platform.OS === 'web' ? (
+        <AnimatedLottieView
+          source={animationSource}
+          autoPlay={animationActive}
+          loop
+          webStyle={StyleSheet.flatten([styles.animation, animationStyle])}
+        />
+      ) : (
+        <AnimatedLottieView
+          source={animationSource}
+          progress={animationProgress}
+          style={[styles.animation, animationStyle]}
+        />
+      )}
 
       {/* Completion text at top when done, phase text during activity */}
       {isCompleted && (
