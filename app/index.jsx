@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import LottieView from 'lottie-react-native';
 import BootSplash from 'react-native-bootsplash';
@@ -17,13 +17,14 @@ export default function Index() {
   const router = useRouter();
   const { t } = useTranslation();
   const { isAuthenticated, hasCompletedQuestionnaire } = useAuthStore();
-  
+
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     // Hide BootSplash immediately and show custom Lottie splash
     const init = async () => {
       await BootSplash.hide({ fade: true, duration: 300 });
     };
-    
+
     init();
   }, []);
 
@@ -50,13 +51,13 @@ export default function Index() {
     }
   };
 
-  
-  
+
+
   return (
     <ThemedView style={styles.container}>
       <LanguagePicker />
       <LottieView
-        source={require('../assets/animations/MapleLeaves.json')} 
+        source={require('../assets/animations/MapleLeaves.json')}
         autoPlay
         loop={false}
         style={styles.animation}
@@ -68,11 +69,11 @@ export default function Index() {
       <ThemedText style={styles.subtitle}>
         {t('welcome.subtitle')}
       </ThemedText>
-      
-      <Spacer height={20}/>
-      
+
+      <Spacer height={20} />
+
       <ThemedButton onPress={() => router.navigate("/(auth)/register")}>
-        <ThemedText title={true} style={{color:'#f2f2f2'}}>
+        <ThemedText title={true} style={{ color: '#f2f2f2' }}>
           {t('welcome.getStarted')}
         </ThemedText>
       </ThemedButton>
@@ -97,7 +98,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 16,
-    marginTop:2,
-    color:'#333'
+    marginTop: 2,
+    color: '#333'
   },
 });

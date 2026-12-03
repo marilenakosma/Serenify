@@ -40,7 +40,7 @@ const HabitProgressRing = ({
         />
       </Svg>
       {showPercentage && (
-        <ThemedText style={{ fontSize: 12, fontWeight: '600', color: color }}>
+        <ThemedText title={true} style={{ fontSize: 12, color: color }}>
           {Math.round(progress * 100)}%
         </ThemedText>
       )}

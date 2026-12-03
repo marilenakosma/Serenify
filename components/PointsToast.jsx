@@ -7,11 +7,16 @@ import streakImage from "../assets/images/rain.png";
 import pointImage from "../assets/images/sun.png";
 import { useTranslation } from '../constants/translations';
 
-export function PointsToast({ visible, points = false, title = false, message, onDismiss, duration = 3000, isWarning = false }) {
-  const slideAnim = useRef(new Animated.Value(150)).current;
+export function PointsToast({ visible, points = false, title = false, message, onDismiss, duration = 3000, isWarning = false, staticPreview = false }) {
+  const slideAnim = useRef(new Animated.Value(staticPreview ? 0 : 150)).current;
   const { t } = useTranslation();
 
   useEffect(() => {
+    if (staticPreview) {
+      slideAnim.setValue(0);
+      return;
+    }
+
     if (visible) {
       Animated.spring(slideAnim, {
         toValue: 0,
@@ -26,21 +31,21 @@ export function PointsToast({ visible, points = false, title = false, message, o
           duration: 600,
           useNativeDriver: true,
         }).start(() => {
-          onDismiss();
+          onDismiss?.();
         });
       }, duration)
       return () => clearTimeout(timer);
     } else {
       slideAnim.setValue(150);
     }
-  }, [visible])
+  }, [visible, staticPreview])
 
   if (!visible) return null;
 
   return (
     <>
 
-      {visible && !isWarning && points && (
+      {visible && !staticPreview && !isWarning && points && (
         <View style={styles.confettiContainer} pointerEvents="none">
           <Confetti />
         </View>
@@ -49,7 +54,7 @@ export function PointsToast({ visible, points = false, title = false, message, o
       <Animated.View
         style={[
           styles.container,
-          {
+          staticPreview ? styles.staticContainer : {
             transform: [{ translateY: slideAnim }],
           },
           isWarning && styles.warningContainer
@@ -124,6 +129,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 10,
+  },
+  staticContainer: {
+    position: 'relative',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+    shadowOpacity: 0.12,
   },
   content: {
     flexDirection: 'row',

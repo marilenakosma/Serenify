@@ -20,7 +20,7 @@ const ThemedMood = ({image, text, style,moodId,onMoodSelect,isSelected}) => {
             resizeMode="contain" 
           /> 
         </View>
-        <ThemedText title={true} style={[styles.text, isSelected && styles.selectedText]}>{text}</ThemedText>
+        <ThemedText title={!!isSelected} style={[styles.text, isSelected && styles.selectedText]}>{text}</ThemedText>
       </Pressable>
     </View>
   )
@@ -33,14 +33,15 @@ const styles = StyleSheet.create({
         backgroundColor:"white",
         borderRadius:12,
         elevation: 2, 
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.06,
+        shadowRadius: 3,
     },
     selected: { 
         backgroundColor: "#E8F5E8",
-        borderWidth: 2,
-        borderColor: "#4CAF50",
+        borderWidth: 1.5,
+        borderColor: "#66BB6A",
     },
     button: {
         backgroundColor: "transparent",
@@ -59,10 +60,9 @@ const styles = StyleSheet.create({
     text: {
         textAlign: 'center',
         fontSize: 12,
-        fontWeight: '500',
+        color: '#4A5244',
     },
     selectedText: { 
         color: "#4CAF50",
-        fontWeight: '600',
     }
 })

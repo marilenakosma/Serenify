@@ -43,7 +43,7 @@ const RadarChart = () => {
   return (
     <View style={styles.chartContainer}>
       <Svg width={size} height={size}>
-        
+
         {/* Background concentric circles */}
         {[...Array(levels)].map((_, i) => {
           const radius = ((i + 1) * maxRadius) / levels;
@@ -112,6 +112,7 @@ const RadarChart = () => {
               x={pos.x}
               y={pos.y}
               fontSize="12"
+              fontFamily="MontserratZ-Regular"
               fill="#333"
               textAnchor="middle"
             >
@@ -128,8 +129,7 @@ const RadarChart = () => {
 export default RadarChart;
 
 const styles = StyleSheet.create({
-  // ...existing styles...
-  
+
   chartContainer: {
     backgroundColor: 'white',
     borderRadius: 12,

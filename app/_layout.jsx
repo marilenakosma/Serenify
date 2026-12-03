@@ -81,6 +81,10 @@ function RootLayoutNav() {
       let shouldNavigate = false;
       let targetRoute = '';
 
+      if (segments[0] === 'figma-showcase') {
+        return;
+      }
+
       if (!isAuthenticated) {
         if (!inAuthGroup && segments.length > 0) {
           shouldNavigate = true;

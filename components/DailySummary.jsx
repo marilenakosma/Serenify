@@ -118,7 +118,6 @@ const styles = StyleSheet.create({
   },
   progressLabel: {
     fontSize: 14,
-    fontWeight: '600',
     color: '#2c3e50',
     marginTop: 12,
     textAlign: 'center',
