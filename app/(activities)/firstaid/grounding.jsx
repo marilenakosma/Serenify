@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, ScrollView,Image } from 'react-native';
+import { StyleSheet, View, ScrollView, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import ThemedText from '../../../components/ThemedText';
@@ -10,7 +10,7 @@ import { useTranslation } from '../../../constants/translations';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../../../constants/Colors';
 import { PointsToast } from "../../../components/PointsToast";
-import { Confetti } from 'react-native-fast-confetti';
+import { Confetti } from '../../../components/SafeConfetti';
 import completionImage from "../../../assets/images/sun.png";
 
 export default function Grounding() {
@@ -18,7 +18,7 @@ export default function Grounding() {
   const { t } = useTranslation();
   const [currentStep, setCurrentStep] = useState(0);
   const [isStarted, setIsStarted] = useState(false);
-  const [showCompletion,setShowCompletion] = useState(false);
+  const [showCompletion, setShowCompletion] = useState(false);
 
   const steps = [
     {
@@ -86,17 +86,17 @@ export default function Grounding() {
   if (!isStarted) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <BackButton style={{backgroundColor: '#f1f5eeff'}}
-         onPress={() => router.back()} />
-        
+        <BackButton style={{ backgroundColor: '#f1f5eeff' }}
+          onPress={() => router.back()} />
+
         <ThemedView style={styles.container}>
           <View style={styles.introContainer}>
             <Ionicons name="hand-left-outline" size={80} color="#66BB6A" />
-            
+
             <ThemedText title={true} style={styles.title}>
               {t('firstAid.grounding.title')}
             </ThemedText>
-            
+
             <ThemedText style={styles.description}>
               {t('firstAid.grounding.intro')}
             </ThemedText>
@@ -128,17 +128,17 @@ export default function Grounding() {
   if (showCompletion) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <BackButton style={{backgroundColor: '#f1f5eeff'}}
+        <BackButton style={{ backgroundColor: '#f1f5eeff' }}
           onPress={() => router.back()} />
-        
+
         <ThemedView style={styles.container}>
-          <Confetti/>
+          <Confetti />
           <View style={styles.completionContainer}>
-            <Image source={completionImage} 
-                   style={styles.image}
-                   resizeMode="contain" 
+            <Image source={completionImage}
+              style={styles.image}
+              resizeMode="contain"
             />
-            
+
             <ThemedText title={true} style={styles.completionTitle}>
               {t('firstAid.grounding.complete')}
             </ThemedText>
@@ -173,41 +173,41 @@ export default function Grounding() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <BackButton style={{backgroundColor: '#f1f5eeff'}}
-      onPress={() => router.back()} />
-      
+      <BackButton style={{ backgroundColor: '#f1f5eeff' }}
+        onPress={() => router.back()} />
+
       <ThemedView style={styles.container}>
         <View style={styles.progressContainer}>
           <ThemedText style={styles.progressText}>
             {currentStep + 1} / {steps.length}
           </ThemedText>
           <View style={styles.progressBar}>
-            <View 
+            <View
               style={[
-                styles.progressFill, 
+                styles.progressFill,
                 { width: `${((currentStep + 1) / steps.length) * 100}%` }
-              ]} 
+              ]}
             />
           </View>
         </View>
 
-        <ScrollView 
+        <ScrollView
           contentContainerStyle={styles.stepContainer}
           showsVerticalScrollIndicator={false}
         >
           <View style={[styles.iconCircle, { backgroundColor: `${step.color}15` }]}>
             <Ionicons name={step.icon} size={60} color={step.color} />
           </View>
-          
+
           {/*<View style={{flexDirection:'row',alignItems:'flex-end',paddingHorizontal:27,gap:15}}>*/}
-          <ThemedText title={true} style={[styles.stepNumber,{color:step.color}]}>
+          <ThemedText title={true} style={[styles.stepNumber, { color: step.color }]}>
             {step.number}
           </ThemedText>
 
           <ThemedText style={styles.stepSense}>
             {step.sense}
           </ThemedText>
-         {/* </View> */}
+          {/* </View> */}
 
 
           <ThemedText style={styles.stepPrompt}>
@@ -257,9 +257,9 @@ const styles = StyleSheet.create({
     //textAlign: 'center',
     color: '#555',
     marginBottom: 30,
-    marginLeft:15,
+    marginLeft: 15,
     lineHeight: 22,
-    maxWidth:320,
+    maxWidth: 320,
   },
   instructionsBox: {
     backgroundColor: '#E8F5E9',
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     color: '#66BB6A',
     marginBottom: 5,
     //marginLeft:30,
-    
+
   },
   stepSense: {
     fontSize: 18,
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 20,
     gap: 12,
-    flexGrow:1,
+    flexGrow: 1,
     justifyContent: 'center',
   },
   nextButton: {
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   image: {
-          width:175,
-          height:170,
-        },
+    width: 175,
+    height: 170,
+  },
 });

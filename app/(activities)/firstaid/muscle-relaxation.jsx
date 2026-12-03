@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, ScrollView,Image } from 'react-native';
+import { StyleSheet, View, ScrollView, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import ThemedText from '../../../components/ThemedText';
@@ -8,7 +8,7 @@ import ThemedButton from '../../../components/ThemedButton';
 import BackButton from '../../../components/BackButton';
 import { useTranslation } from '../../../constants/translations';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Confetti } from 'react-native-fast-confetti';
+import { Confetti } from '../../../components/SafeConfetti';
 import completionImage from "../../../assets/images/sun.png";
 
 export default function MuscleRelaxation() {
@@ -17,7 +17,7 @@ export default function MuscleRelaxation() {
   const [currentStep, setCurrentStep] = useState(0);
   const [isStarted, setIsStarted] = useState(false);
   const [phase, setPhase] = useState('tense'); // 'tense' or 'relax'
-  const [showCompletion,setShowCompletion] = useState(false);
+  const [showCompletion, setShowCompletion] = useState(false);
 
   const muscleGroups = [
     {
@@ -93,8 +93,8 @@ export default function MuscleRelaxation() {
   };
 
   const handleComplete = () => {
-      router.back();
-    }
+    router.back();
+  }
 
   const handleRestart = () => {
     setCurrentStep(0);
@@ -105,16 +105,16 @@ export default function MuscleRelaxation() {
   if (!isStarted) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <BackButton style={{backgroundColor: '#f1f5eeff'}} onPress={() => router.back()} />
-        
+        <BackButton style={{ backgroundColor: '#f1f5eeff' }} onPress={() => router.back()} />
+
         <ThemedView style={styles.container}>
           <ScrollView contentContainerStyle={styles.introContainer}>
             <Ionicons name="body-outline" size={80} color="#42A5F5" />
-            
+
             <ThemedText title={true} style={styles.title}>
               {t('firstAid.muscleRelaxation.title')}
             </ThemedText>
-            
+
             <ThemedText style={styles.description}>
               {t('firstAid.muscleRelaxation.intro')}
             </ThemedText>
@@ -150,48 +150,48 @@ export default function MuscleRelaxation() {
   }
 
   // Completion screen
-    if (showCompletion) {
-      return (
-        <SafeAreaView style={styles.safeArea}>
-          <BackButton style={{backgroundColor: '#f1f5eeff'}}
-            onPress={() => router.back()} />
-          
-          <ThemedView style={styles.container}>
-            <Confetti/>
-            <View style={styles.completionContainer}>
-              <Image source={completionImage} 
-                     style={styles.image}
-                     resizeMode="contain" 
-              />
-              
-              <ThemedText title={true} style={styles.completionTitle}>
-                {t('firstAid.muscleRelaxation.complete')}
-              </ThemedText>
-  
-              <View style={styles.completionButtonContainer}>
-                <ThemedButton
-                  style={styles.completeButton}
-                  onPress={handleComplete}
-                >
-                  <ThemedText style={styles.completeButtonText}>
-                    {t('common.complete')}
-                  </ThemedText>
-                </ThemedButton>
-  
-                <ThemedButton
-                  style={styles.restartButton}
-                  onPress={handleRestart}
-                >
-                  <ThemedText style={styles.restartButtonText}>
-                    {t('activities.again')}
-                  </ThemedText>
-                </ThemedButton>
-              </View>
+  if (showCompletion) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <BackButton style={{ backgroundColor: '#f1f5eeff' }}
+          onPress={() => router.back()} />
+
+        <ThemedView style={styles.container}>
+          <Confetti />
+          <View style={styles.completionContainer}>
+            <Image source={completionImage}
+              style={styles.image}
+              resizeMode="contain"
+            />
+
+            <ThemedText title={true} style={styles.completionTitle}>
+              {t('firstAid.muscleRelaxation.complete')}
+            </ThemedText>
+
+            <View style={styles.completionButtonContainer}>
+              <ThemedButton
+                style={styles.completeButton}
+                onPress={handleComplete}
+              >
+                <ThemedText style={styles.completeButtonText}>
+                  {t('common.complete')}
+                </ThemedText>
+              </ThemedButton>
+
+              <ThemedButton
+                style={styles.restartButton}
+                onPress={handleRestart}
+              >
+                <ThemedText style={styles.restartButtonText}>
+                  {t('activities.again')}
+                </ThemedText>
+              </ThemedButton>
             </View>
-          </ThemedView>
-        </SafeAreaView>
-      );
-    }
+          </View>
+        </ThemedView>
+      </SafeAreaView>
+    );
+  }
 
 
   const muscleGroup = muscleGroups[currentStep];
@@ -199,30 +199,30 @@ export default function MuscleRelaxation() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <BackButton style={{backgroundColor: '#f1f5eeff'}} onPress={() => router.back()} />
-      
+      <BackButton style={{ backgroundColor: '#f1f5eeff' }} onPress={() => router.back()} />
+
       <ThemedView style={styles.container}>
         <View style={styles.progressContainer}>
           <ThemedText style={styles.progressText}>
             {currentStep + 1} / {muscleGroups.length}
           </ThemedText>
           <View style={styles.progressBar}>
-            <View 
+            <View
               style={[
-                styles.progressFill, 
+                styles.progressFill,
                 { width: `${((currentStep + (phase === 'relax' ? 0.5 : 0)) / muscleGroups.length) * 100}%` }
-              ]} 
+              ]}
             />
           </View>
         </View>
 
-        <ScrollView 
+        <ScrollView
           contentContainerStyle={styles.stepContainer}
           showsVerticalScrollIndicator={false}
         >
           <View style={[
-            styles.iconCircle, 
-            { 
+            styles.iconCircle,
+            {
               backgroundColor: phase === 'tense' ? `${muscleGroup.color}30` : `${muscleGroup.color}15`,
               borderWidth: phase === 'tense' ? 3 : 0,
               borderColor: phase === 'tense' ? muscleGroup.color : 'transparent'
@@ -233,7 +233,7 @@ export default function MuscleRelaxation() {
 
           <View style={[
             styles.phaseIndicator,
-            { backgroundColor: phase === 'tense' ? '#f79595ff' : '#86ce88ff'  }
+            { backgroundColor: phase === 'tense' ? '#f79595ff' : '#86ce88ff' }
           ]}>
             <ThemedText style={styles.phaseText}>
               {phase === 'tense' ? t('firstAid.muscleRelaxation.tensePhase') : t('firstAid.muscleRelaxation.relaxPhase')}
@@ -315,9 +315,9 @@ const styles = StyleSheet.create({
     //textAlign: 'center',
     color: '#666',
     marginBottom: 30,
-    marginLeft:20,
+    marginLeft: 20,
     lineHeight: 22,
-    maxWidth:310,
+    maxWidth: 310,
   },
   instructionsBox: {
     backgroundColor: '#E3F2FD',
@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 20,
     gap: 12,
-    flexGrow:1,
+    flexGrow: 1,
   },
   nextButton: {
     paddingVertical: 16,
@@ -490,52 +490,52 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   completionContainer: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingHorizontal: 30,
-    },
-    completionTitle: {
-      fontSize: 24,
-      marginTop: 20,
-      marginBottom: 30,
-      textAlign: 'center',
-      color: '#333',
-    },
-    completionDescription: {
-      fontSize: 15,
-      textAlign: 'center',
-      color: '#555',
-      marginBottom: 40,
-      lineHeight: 22,
-    },
-    completionButtonContainer: {
-      width: '100%',
-      gap: 12,
-    },
-    completeButton: {
-      //backgroundColor: '#66BB6A',
-      backgroundColor:'#42A5F5',
-      paddingVertical: 16,
-      borderRadius: 12,
-    },
-    completeButtonText: {
-      color: '#fff',
-      fontSize: 16,
-      textAlign: 'center',
-    },
-    restartButton: {
-      backgroundColor: '#E0E0E0',
-      paddingVertical: 16,
-      borderRadius: 12,
-    },
-    restartButtonText: {
-      color: '#666',
-      fontSize: 16,
-      textAlign: 'center',
-    },
-    image: {
-       width:175,
-       height:170,
-    },
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 30,
+  },
+  completionTitle: {
+    fontSize: 24,
+    marginTop: 20,
+    marginBottom: 30,
+    textAlign: 'center',
+    color: '#333',
+  },
+  completionDescription: {
+    fontSize: 15,
+    textAlign: 'center',
+    color: '#555',
+    marginBottom: 40,
+    lineHeight: 22,
+  },
+  completionButtonContainer: {
+    width: '100%',
+    gap: 12,
+  },
+  completeButton: {
+    //backgroundColor: '#66BB6A',
+    backgroundColor: '#42A5F5',
+    paddingVertical: 16,
+    borderRadius: 12,
+  },
+  completeButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  restartButton: {
+    backgroundColor: '#E0E0E0',
+    paddingVertical: 16,
+    borderRadius: 12,
+  },
+  restartButtonText: {
+    color: '#666',
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  image: {
+    width: 175,
+    height: 170,
+  },
 });

@@ -1,12 +1,12 @@
-import React, { useRef, useState,useEffect } from 'react';
-import { View, StyleSheet,Animated,Easing } from 'react-native';
+import React, { useRef, useState, useEffect } from 'react';
+import { View, StyleSheet, Animated, Easing } from 'react-native';
 import { useRouter } from 'expo-router';
 import LottieView from 'lottie-react-native';
 import ThemedText from './ThemedText';
 import ThemedButton from './ThemedButton';
 import { useActivityTimer } from '../hooks/useActivityTimer';
 import { useTranslation } from '../constants/translations';
-import { Confetti, ConfettiMethods,ContinuousConfetti } from 'react-native-fast-confetti';
+import { Confetti, ConfettiMethods, ContinuousConfetti } from './SafeConfetti';
 import {
   configureReanimatedLogger,
   ReanimatedLogLevel,
@@ -19,30 +19,30 @@ configureReanimatedLogger({
   strict: false, // Reanimated runs in strict mode by default
 });
 
-const ActivitySession = ({ 
-    animationSource,
-    onAnimationFrame,
-    phaseText,
-    backRoute,
-    animationStyle,
-    cycleDuration = 16000,
-    showProgress = true,
-    autoStart = false,
-    startButtonText = "Start",
-    completedText = "Well Done! 🌟",
-    pointsEarnedText,
-    finishButtonText = "Finish",
-    againButtonText = "Again",
-    pauseButtonText = "Pause",
-    resumeButtonText = "Resume",
-    selectedDuration,
-    onStop,
-    onComplete,
+const ActivitySession = ({
+  animationSource,
+  onAnimationFrame,
+  phaseText,
+  backRoute,
+  animationStyle,
+  cycleDuration = 16000,
+  showProgress = true,
+  autoStart = false,
+  startButtonText = "Start",
+  completedText = "Well Done! 🌟",
+  pointsEarnedText,
+  finishButtonText = "Finish",
+  againButtonText = "Again",
+  pauseButtonText = "Pause",
+  resumeButtonText = "Resume",
+  selectedDuration,
+  onStop,
+  onComplete,
 }) => {
   const router = useRouter();
   const animationProgress = useRef(new Animated.Value(0)).current;
   const [animationActive, setAnimationActive] = useState(false);
-  const confettiRef = useRef(null); 
+  const confettiRef = useRef(null);
   //const [position,setPosition]
 
   const {
@@ -62,12 +62,12 @@ const ActivitySession = ({
     if (!animationActive) return;
 
     let isCancelled = false;
-    
+
     const runLoop = async () => {
       while (!isCancelled && animationActive) {
         // Reset to start
         animationProgress.setValue(0);
-        
+
         // Run animation for one cycle
         await new Promise((resolve) => {
           Animated.timing(animationProgress, {
@@ -158,7 +158,7 @@ const ActivitySession = ({
       {/* Use AnimatedLottieView with progress control */}
 
       {isCompleted && (
-        <ContinuousConfetti/>
+        <ContinuousConfetti />
       )}
 
       <AnimatedLottieView
@@ -178,7 +178,7 @@ const ActivitySession = ({
       <ThemedText title={true} style={styles.phaseText}>
         {isCompleted ? (pointsEarnedText || '') : phaseText}
       </ThemedText>
-      
+
       {showProgress && !isCompleted && (
         <View style={styles.progressContainer}>
           <View style={styles.progressBar}>
@@ -227,40 +227,40 @@ const ActivitySession = ({
     </View>
   );
 };
-   
-  
+
+
 //<ThemedButton onPress={() => router.navigate("/(dashboard)")}>
 //<ThemedButton onPress={() => router.navigate("/(auth)/register")}>
 const styles = StyleSheet.create({
-    container: {
-        flex:1,
-        alignItems:'center',
-        justifyContent: 'center',
-        backgroundColor:'#f1f5eeff',
-        paddingHorizontal: 20,
-    },
-    animation: {
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#f1f5eeff',
+    paddingHorizontal: 20,
+  },
+  animation: {
     width: 200,
     height: 200,
     marginBottom: 60,
   },
-    title: {
-        fontSize: 25,
-        marginTop: 20,
-        textAlign: 'center',
-         },
-    link: {
-        marginVertical: 10,
-        borderBottomWidth:1
-    },
-    durationContainer: {
-      width: '60%',
-      marginBottom: 30,
-    },
-    durationItem: {
-     flex: 1,
-     height:80,
-     marginHorizontal: 5,
+  title: {
+    fontSize: 25,
+    marginTop: 20,
+    textAlign: 'center',
+  },
+  link: {
+    marginVertical: 10,
+    borderBottomWidth: 1
+  },
+  durationContainer: {
+    width: '60%',
+    marginBottom: 30,
+  },
+  durationItem: {
+    flex: 1,
+    height: 80,
+    marginHorizontal: 5,
   },
   breathingAnimation: {
     width: 250,
@@ -271,14 +271,14 @@ const styles = StyleSheet.create({
     fontSize: 32,
     marginBottom: 40,
     textAlign: 'center',
-     minHeight: 40,
+    minHeight: 40,
   },
   progressContainer: {
     width: '80%',
     alignItems: 'center',
     marginBottom: 40,
     paddingVertical: 10,
-},
+  },
   progressBar: {
     width: '100%',
     height: 8,
@@ -311,24 +311,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
   },
   resumeButton: {
-   // backgroundColor: '#4CAF50',
+    // backgroundColor: '#4CAF50',
     paddingHorizontal: 30,
   },
   stopButton: {
-   // backgroundColor: '#F44336',
+    // backgroundColor: '#F44336',
     paddingHorizontal: 30,
   },
   finishButton: {
-   // backgroundColor: '#4CAF50',
+    // backgroundColor: '#4CAF50',
     paddingHorizontal: 30,
     marginHorizontal: 5,
   },
   againButton: {
-  //  backgroundColor: '#2196F3',
+    //  backgroundColor: '#2196F3',
     paddingHorizontal: 30,
     marginHorizontal: 5,
   },
-   completedTitle: {
+  completedTitle: {
     fontSize: 25,
     marginBottom: 10,
     textAlign: 'center',

@@ -1,91 +1,91 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View,Image } from 'react-native';
+import { Animated, StyleSheet, View, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ThemedText from './ThemedText';
-import { Confetti } from 'react-native-fast-confetti';
+import { Confetti } from './SafeConfetti';
 import streakImage from "../assets/images/rain.png";
 import pointImage from "../assets/images/sun.png";
 import { useTranslation } from '../constants/translations';
 
-export function PointsToast({ visible, points=false,title=false, message, onDismiss, duration = 3000,isWarning=false }) {
-    const slideAnim = useRef(new Animated.Value(150)).current;
-    const { t } = useTranslation();
+export function PointsToast({ visible, points = false, title = false, message, onDismiss, duration = 3000, isWarning = false }) {
+  const slideAnim = useRef(new Animated.Value(150)).current;
+  const { t } = useTranslation();
 
-    useEffect(() => {
-        if(visible) {
-            Animated.spring(slideAnim, {
-              toValue:0,
-              useNativeDriver:true,
-              tension:50,
-              friction:8,
-            }).start();
+  useEffect(() => {
+    if (visible) {
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        useNativeDriver: true,
+        tension: 50,
+        friction: 8,
+      }).start();
 
-            const timer = setTimeout(() => {
-                Animated.timing(slideAnim,{
-                    toValue:150,
-                    duration:600,
-                    useNativeDriver:true,
-                }).start(() => {
-                    onDismiss();
-                });
-                },duration)
-                return () => clearTimeout(timer);
-            } else {
-                slideAnim.setValue(150);
-            }
-         },[visible])
+      const timer = setTimeout(() => {
+        Animated.timing(slideAnim, {
+          toValue: 150,
+          duration: 600,
+          useNativeDriver: true,
+        }).start(() => {
+          onDismiss();
+        });
+      }, duration)
+      return () => clearTimeout(timer);
+    } else {
+      slideAnim.setValue(150);
+    }
+  }, [visible])
 
-         if(!visible) return null;
+  if (!visible) return null;
 
-         return (
+  return (
     <>
-   
+
       {visible && !isWarning && points && (
         <View style={styles.confettiContainer} pointerEvents="none">
           <Confetti />
         </View>
       )}
-    
+
       <Animated.View
         style={[
           styles.container,
           {
             transform: [{ translateY: slideAnim }],
           },
-          isWarning && styles.warningContainer 
+          isWarning && styles.warningContainer
         ]}
       >
         <View style={styles.content}>
           <View style={styles.iconCircle}>
-            {isWarning ? 
-               <Image source={streakImage} 
-                      style={styles.image}
-                      resizeMode="contain" 
-               />  :
-               <Image source={pointImage} 
-                      style={styles.image}
-                      resizeMode="contain" 
-               /> }
-               
+            {isWarning ?
+              <Image source={streakImage}
+                style={styles.image}
+                resizeMode="contain"
+              /> :
+              <Image source={pointImage}
+                style={styles.image}
+                resizeMode="contain"
+              />}
+
           </View>
-          
+
           <View style={styles.textContainer}>
             <ThemedText title style={styles.title}>
-               {isWarning ? title : message || 'Great Job!' }
+              {isWarning ? title : message || 'Great Job!'}
             </ThemedText>
             <View style={styles.pointsRow}>
-             {isWarning ?  
-              <ThemedText>
-                {message || 'Great Job!'}
-              </ThemedText> :
-              points ? (
-              <>
-             <Ionicons name="flash" size={18} color="#FFD700" />
-              <ThemedText style={styles.points}>
-                +{points}
-              </ThemedText> 
-              </>
-              ) : null}
+              {isWarning ?
+                <ThemedText>
+                  {message || 'Great Job!'}
+                </ThemedText> :
+                points ? (
+                  <>
+                    <Ionicons name="flash" size={18} color="#FFD700" />
+                    <ThemedText style={styles.points}>
+                      +{points}
+                    </ThemedText>
+                  </>
+                ) : null}
             </View>
           </View>
         </View>
@@ -104,13 +104,13 @@ const styles = StyleSheet.create({
     zIndex: 9998,
   },
   warningContainer: {
-    backgroundColor: '#bfe8f7ff', 
+    backgroundColor: '#bfe8f7ff',
     //borderColor: '#F57C00',
   },
   image: {
-        width:45,
-        height:40,
-      },
+    width: 45,
+    height: 40,
+  },
   container: {
     position: 'absolute',
     bottom: 20,
