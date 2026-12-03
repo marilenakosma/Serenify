@@ -9,3 +9,4 @@ export const getGoogleIdToken = async () => {
     const userInfo = await GoogleSignin.signIn();
     return userInfo.data?.idToken ?? null;
 };
+

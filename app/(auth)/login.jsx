@@ -1,6 +1,6 @@
 import { Link } from "expo-router";
-import { useCallback, useState,useEffect } from "react";
-import { Alert, Image, Keyboard, ScrollView, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
+import { useCallback, useState, useEffect } from "react";
+import { Alert, Image, Keyboard, ScrollView, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import validator from 'validator';
 import BackButton from "../../components/BackButton";
@@ -15,11 +15,11 @@ import { useAuthStore } from "../../store/authStore";
 import { useTranslation } from '../../constants/translations';
 import { CustomAlert } from "../../components/CustomAlert";
 import { useRouter } from "expo-router";
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { configureGoogleSignIn, getGoogleIdToken } from "../utils/googleSignIn"
 import { GOOGLE_WEB_CLIENT_ID } from '../config/firebaseConfig';
 
 const Login = () => {
-    const {login,isLoading,loginWithGoogle} = useAuthStore();
+    const { login, isLoading, loginWithGoogle } = useAuthStore();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [errors, setErrors] = useState({});
@@ -28,32 +28,29 @@ const Login = () => {
     const router = useRouter();
     const { t } = useTranslation();
 
-     useEffect(() => {
-        GoogleSignin.configure({
-            webClientId: GOOGLE_WEB_CLIENT_ID,
-        });
+    useEffect(() => {
+        configureGoogleSignIn(GOOGLE_WEB_CLIENT_ID);
     }, []);
 
     const handleGoogleSignIn = async () => {
-     try {
-       await GoogleSignin.hasPlayServices();
-       const userInfo = await GoogleSignin.signIn();
-    
-       if (userInfo.data?.idToken) {
-        const result = await loginWithGoogle(userInfo.data.idToken);
-      
-       if (!result.success) {
-         const errorMessage = result.errorKey ? t(result.errorKey) : result.error;
-         handleAlert(t('common.error'), errorMessage);
-       }
-      }
-     } catch (error) {
-       console.error('Google Sign-In Error:', error);
-       handleAlert(t('common.error'), t('errors.googleSignInFailed'));
-     }
-   };
-    
-    
+        try {
+            const idToken = await getGoogleIdToken();
+
+            if (Platform.OS === 'web' || idToken) {
+                const result = await loginWithGoogle(idToken);
+
+                if (!result.success) {
+                    const errorMessage = result.errorKey ? t(result.errorKey) : result.error;
+                    handleAlert(t('common.error'), errorMessage);
+                }
+            }
+        } catch (error) {
+            console.error('Google Sign-In Error:', error);
+            handleAlert(t('common.error'), t('errors.googleSignInFailed'));
+        }
+    };
+
+
     const debounce = (func, wait) => {
         let timeout;
         return function executedFunction(...args) {
@@ -133,195 +130,193 @@ const Login = () => {
 
     const handleAlert = (title, message, onConfirmAction) => {
         setAlertConfig({
-          type: 'error',
-          title: title,
-          message: message,
-          showCancel: !!onConfirmAction,
-          onConfirm: async () => {
-            try {
-              if (onConfirmAction) {
-                await onConfirmAction();
-              }
-              setAlertConfig(null);
-            } catch (error) {
-              setAlertConfig(null);
-            }
-          }, 
-          onClose: () => setAlertConfig(null)
+            type: 'error',
+            title: title,
+            message: message,
+            showCancel: !!onConfirmAction,
+            onConfirm: async () => {
+                try {
+                    if (onConfirmAction) {
+                        await onConfirmAction();
+                    }
+                    setAlertConfig(null);
+                } catch (error) {
+                    setAlertConfig(null);
+                }
+            },
+            onClose: () => setAlertConfig(null)
         });
-      };
+    };
 
     const handleLogin = async () => {
         if (!validateForm()) {
-            handleAlert(t('validation.validationError'),t('validation.fixErrorsBeforeSubmitting'));
+            handleAlert(t('validation.validationError'), t('validation.fixErrorsBeforeSubmitting'));
             return;
         }
-        
+
         try {
-            const result = await login(email,password);
-            if(result.success) {
-              //Alert.alert(t('common.success'), t('auth.loginSuccessful'));
+            const result = await login(email, password);
+            if (result.success) {
+                //Alert.alert(t('common.success'), t('auth.loginSuccessful'));
             } else {
-              //Alert.alert(t('common.error'), t('auth.invalidCredentials'));
-             const errorMessage = result.errorKey ? t(result.errorKey) : result.error;
-             handleAlert(t('common.error'),errorMessage);
+                //Alert.alert(t('common.error'), t('auth.invalidCredentials'));
+                const errorMessage = result.errorKey ? t(result.errorKey) : result.error;
+                handleAlert(t('common.error'), errorMessage);
             }
-        } catch(error) {
-            const errorMessage = result.errorKey ? t(result.errorKey) : result.error;
-            handleAlert(t('common.error'),errorMessage);
+        } catch (error) {
+            handleAlert(t('common.error'), error?.message || t('errors.unknownError'));
         }
     };
+
+    const content = (
+        <ThemedView style={{ flex: 1 }}>
+            <SafeAreaView style={{ backgroundColor: Colors.background }}>
+                <BackButton />
+                <ThemedView style={{ flexDirection: 'row', justifyContent: 'center', paddingVertical: 15 }}>
+                    <Image
+                        source={require('../../assets/images/leaf-green.png')}
+                        style={styles.headerImage}
+                    />
+                </ThemedView>
+            </SafeAreaView>
+
+            <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{ flex: 1 }}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+            >
+                <ThemedView style={styles.container}>
+                    <ThemedText title={true} style={styles.title}>
+                        {t('auth.login')}
+                    </ThemedText>
+
+                    {/* Email Input */}
+                    <View style={styles.inputContainer}>
+                        <ThemedInput
+                            style={[
+                                styles.input,
+                                touched.email && (errors.email ? styles.inputError : styles.inputFocused)
+                            ]}
+                            placeholder={t('auth.email')}
+                            placeholderTextColor="#666"
+                            keyboardType="email-address"
+                            autoCapitalize="none"
+                            autoCorrect={false}
+                            onChangeText={handleEmailChange}
+                            onFocus={handleEmailFocus}
+                            value={email}
+                        />
+
+                        {touched.email && errors.email && (
+                            <View style={styles.validationContainer}>
+                                <ThemedText style={styles.errorMessage}>⚠ {errors.email}</ThemedText>
+                            </View>
+                        )}
+                    </View>
+
+                    {/* Password Input */}
+                    <View style={styles.inputContainer}>
+                        <ThemedInput
+                            style={[
+                                styles.input,
+                                touched.password && (errors.password ? styles.inputError : styles.inputFocused)
+                            ]}
+                            placeholder={t('auth.password')}
+                            onChangeText={handlePasswordChange}
+                            onFocus={handlePasswordFocus}
+                            value={password}
+                            secureTextEntry
+                        />
+                        {touched.password && errors.password && (
+                            <View style={styles.validationContainer}>
+                                <ThemedText style={styles.invalidMark}>⚠</ThemedText>
+                                <ThemedText style={styles.errorMessage}>{errors.password}</ThemedText>
+                            </View>
+                        )}
+                    </View>
+
+                    {/* Forgot Password */}
+                    <TouchableOpacity
+                        style={styles.forgotPasswordContainer}
+                        onPress={() => router.push('/forgot-password')}
+                    >
+                        <ThemedText style={styles.forgotPasswordText}>
+                            {t('auth.forgotPassword')}
+                        </ThemedText>
+                    </TouchableOpacity>
+
+                    {/* Login Button */}
+                    <ThemedButton
+                        onPress={handleLogin}
+                        style={[
+                            styles.loginButton,
+                            isLoading && styles.buttonDisabled
+                        ]}
+                        disabled={isLoading}
+                    >
+                        <ThemedText title={true} style={styles.buttonText}>
+                            {isLoading ? t('auth.signingin') : t('auth.signInBtn')}
+                        </ThemedText>
+                    </ThemedButton>
+
+                    <Spacer height={RD.isSmallScreen ? 5 : 8} />
+
+                    {/* Or Divider */}
+                    <View style={styles.orContainer}>
+                        <View style={styles.orLine} />
+                        <ThemedText style={styles.orText}>{t('auth.loginWith')}</ThemedText>
+                        <View style={styles.orLine} />
+                    </View>
+
+                    {/* Social Login */}
+                    <View style={styles.socialContainer}>
+                        <TouchableOpacity style={styles.image} onPress={handleGoogleSignIn}>
+                            <Image
+                                source={require('../../assets/images/google.png')}
+                                style={styles.socialIcon}
+                            />
+                            <ThemedText>Google</ThemedText>
+                        </TouchableOpacity>
+                    </View>
+
+                    <Spacer height={RD.isSmallScreen ? 10 : 20} />
+
+                    {/* Register Link */}
+                    <View style={styles.registerContainer}>
+                        <ThemedText style={styles.registerText}>
+                            {t('auth.dontHaveAccount')}
+                        </ThemedText>
+                        <Link href="/register" replace>
+                            <ThemedText style={styles.registerLink}>
+                                {t('auth.signup')}
+                            </ThemedText>
+                        </Link>
+                    </View>
+                </ThemedView>
+            </ScrollView>
+
+            {alertConfig && (
+                <CustomAlert
+                    type={alertConfig.type}
+                    title={alertConfig.title}
+                    message={alertConfig.message}
+                    showCancel={alertConfig.showCancel}
+                    onConfirm={alertConfig.onConfirm}
+                    onClose={alertConfig.onClose}
+                />
+            )}
+        </ThemedView>
+    );
+
+    if (Platform.OS === 'web') {
+        return content;
+    }
+
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <ThemedView style={{flex:1}}>
-                <SafeAreaView style={{backgroundColor: Colors.background}}>
-                    <BackButton/>
-                    <ThemedView style={{flexDirection:'row', justifyContent:'center', paddingVertical: 15}}>
-                        <Image source={require('../../assets/images/leaf-green.png')}
-                           style={styles.headerImage}  />
-                    </ThemedView>
-                </SafeAreaView>
-
-                <ScrollView 
-                    style={{flex: 1}}
-                    contentContainerStyle={{flex: 1}}
-                    keyboardShouldPersistTaps="handled"
-                    showsVerticalScrollIndicator={false}
-                >
-                    <ThemedView style={styles.container}>
-                        <ThemedText title={true} style={styles.title}>
-                           {t('auth.login')}
-                        </ThemedText>
-                        
-                        {/* Email Input */}
-                        <View style={styles.inputContainer}>
-                            <ThemedInput 
-                                style={[
-                                    styles.input,
-                                    touched.email && (errors.email ? styles.inputError : styles.inputFocused)
-                                ]}
-                                placeholder = {t('auth.email')}
-                                placeholderTextColor="#666"
-                                keyboardType="email-address"
-                                autoCapitalize="none"
-                                autoCorrect={false}
-                                onChangeText={handleEmailChange}
-                                onFocus={handleEmailFocus}
-                                value={email}
-                            />
-                            
-
-                            {touched.email && errors.email && (
-                                <View style={styles.validationContainer}>
-                                     <ThemedText style={styles.errorMessage}>⚠ {errors.email}</ThemedText>
-                                </View>
-                            )}
-                    
-                        </View>
-
-                        {/* Password Input */}
-                        <View style={styles.inputContainer}>
-                            <ThemedInput 
-                                style={[
-                                    styles.input,
-                                    touched.password && (errors.password ? styles.inputError : styles.inputFocused)
-                                ]}
-                                placeholder = {t('auth.password')}
-                                onChangeText={handlePasswordChange}
-                                onFocus={handlePasswordFocus}
-                                value={password}
-                                secureTextEntry 
-                            />
-                            {touched.password && errors.password && (
-                                <View style={styles.validationContainer}>
-                                    <ThemedText style={styles.invalidMark}>⚠</ThemedText>
-                                    <ThemedText style={styles.errorMessage}>{errors.password}</ThemedText>
-                                </View>
-                            )}
-                        </View>
-
-                        {/* Forgot Password */}
-                        <TouchableOpacity 
-                            style={styles.forgotPasswordContainer}
-                            onPress={() => router.push('/forgot-password')}
-                        >
-                            <ThemedText style={styles.forgotPasswordText}>
-                                {t('auth.forgotPassword')}
-                            </ThemedText>
-                        </TouchableOpacity>
-
-                        {/* Login Button */}
-                        <ThemedButton 
-                            onPress={handleLogin}
-                            style={[
-                                styles.loginButton,
-                                isLoading && styles.buttonDisabled
-                            ]}
-                            disabled={isLoading}
-                        >
-
-                        {alertConfig && (
-                           <CustomAlert
-                             type={alertConfig.type}
-                             title={alertConfig.title}
-                             message={alertConfig.message}
-                             showCancel={alertConfig.showCancel}
-                             onConfirm={alertConfig.onConfirm}
-                             onClose={alertConfig.onClose}
-                           />
-                         )}
-
-                            <ThemedText title={true} style={styles.buttonText}>
-                                {isLoading ?  t('auth.signingin') : t('auth.signInBtn')}
-                            </ThemedText>
-                        </ThemedButton>
-                        
-                        <Spacer height={RD.isSmallScreen ? 5 : 8}/>
-
-                        {/* Or Divider */}
-                        <View style={styles.orContainer}>
-                            <View style={styles.orLine} />
-                            <ThemedText style={styles.orText}>{t('auth.loginWith')}</ThemedText>
-                            <View style={styles.orLine} />
-                        </View>
-
-                        
-                        {/* Social Login */}
-                        <View style={styles.socialContainer}>
-                                                <TouchableOpacity style={styles.image} onPress={handleGoogleSignIn}>
-                                                    <Image source={require('../../assets/images/google.png')}
-                                                         style={styles.socialIcon} />  
-                                                    <ThemedText>Google</ThemedText>
-                                                </TouchableOpacity>
-                        
-                                                {/*<TouchableOpacity style={styles.image}>
-                                                    <Image source={require('../../assets/images/apple.png')}
-                                                         style={styles.socialIcon} />  
-                                                </TouchableOpacity>
-                        
-                                                <TouchableOpacity style={styles.image}>
-                                                    <Image source={require('../../assets/images/facebook.png')}
-                                                         style={styles.socialIcon} />  
-                                                </TouchableOpacity>*/}
-                        </View>
-
-                        <Spacer height={RD.isSmallScreen ? 10 : 20}/>
-
-                        {/* Register Link */}
-                        <View style={styles.registerContainer}>
-                            <ThemedText style={styles.registerText}>
-                                {t('auth.dontHaveAccount')}
-                            </ThemedText>
-                            <Link href="/register" replace>
-                                <ThemedText style={styles.registerLink}>
-                                    {t('auth.signup')}
-                                </ThemedText>
-                            </Link>
-                        </View>        
-                    </ThemedView>
-                </ScrollView>
-            </ThemedView>
-        </TouchableWithoutFeedback>    
+            {content}
+        </TouchableWithoutFeedback>
     );
 };
 
@@ -352,7 +347,7 @@ const styles = StyleSheet.create({
     },
     title: {
         textAlign: "center",
-        fontSize: RD.wp(5.7), 
+        fontSize: RD.wp(5.7),
         marginBottom: RD.hp(2.5),
         color: Colors.title,
     },
@@ -369,8 +364,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: RD.wp(3),
         paddingVertical: RD.hp(1),
         fontSize: RD.wp(3.7),
-        fontFamily:'MontserratZ-Regular',
-        letterSpacing:0.3,
+        fontFamily: 'MontserratZ-Regular',
+        letterSpacing: 0.3,
         backgroundColor: '#fafafa',
         textAlignVertical: 'center', // Android
         includeFontPadding: false, // Android
@@ -449,18 +444,18 @@ const styles = StyleSheet.create({
     },
     image: {
         backgroundColor: Colors.background,
-        height: RD.wp(10), 
+        height: RD.wp(10),
         borderRadius: RD.wp(2),
         justifyContent: 'center',
         alignItems: 'center',
         marginHorizontal: RD.wp(3),
-        marginTop:RD.wp(2),
-        marginBottom:RD.wp(0.5),
-        borderColor:Colors.primary,
+        marginTop: RD.wp(2),
+        marginBottom: RD.wp(0.5),
+        borderColor: Colors.primary,
         borderWidth: 1,
-        flexDirection:'row',
-        gap:8,
-        padding:8
+        flexDirection: 'row',
+        gap: 8,
+        padding: 8
     },
     socialContainer: {
         flexDirection: 'row',
@@ -489,7 +484,7 @@ const styles = StyleSheet.create({
     registerLink: {
         fontSize: 14,
         color: Colors.primary,
-        padding:5,
+        padding: 5,
     },
     socialContainer: {
         flexDirection: 'row',
@@ -498,8 +493,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: RD.wp(5),
     },
     socialIcon: {
-    width: RD.wp(6),  
-    height: RD.wp(6),
-    resizeMode: 'contain',
-},
+        width: RD.wp(6),
+        height: RD.wp(6),
+        resizeMode: 'contain',
+    },
 });
