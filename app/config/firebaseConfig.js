@@ -4,6 +4,7 @@ import { getAuth, initializeAuth, getReactNativePersistence } from 'firebase/aut
 import { getFirestore } from 'firebase/firestore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -30,9 +31,11 @@ if (missingKeys.length > 0) {
 const app = initializeApp(firebaseConfig);
 
 // This keeps the user logged in across app restarts
-const auth = initializeAuth(app, {
-  persistence: getReactNativePersistence(AsyncStorage)
-});
+const auth = Platform.OS === 'web'
+  ? getAuth(app)
+  : initializeAuth(app, {
+    persistence: getReactNativePersistence(AsyncStorage)
+  });
 
 const db = getFirestore(app);
 
@@ -41,7 +44,7 @@ export { app, auth, db };
 export default function firebase() {
   return (
     <>
-     
+
     </>
   );
 }
