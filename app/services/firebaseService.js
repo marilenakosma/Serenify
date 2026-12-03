@@ -1,23 +1,25 @@
-import { 
-  createUserWithEmailAndPassword, 
+import { Platform } from 'react-native';
+import {
+  createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
   updateProfile,
   GoogleAuthProvider,
   signInWithCredential,
+  signInWithPopup,
 } from 'firebase/auth';
-import { 
-  doc, 
-  setDoc, 
-  getDoc, 
-  updateDoc, 
+import {
+  doc,
+  setDoc,
+  getDoc,
+  updateDoc,
   collection,
   query,
   getDocs,
   addDoc,
   deleteDoc,
-  serverTimestamp 
+  serverTimestamp
 } from 'firebase/firestore';
 import { auth, db } from '../config/firebaseConfig';
 
@@ -33,7 +35,7 @@ const removeUndefined = (obj) => {
 export const registerUser = async (name, email, password) => {
   try {
     console.log('Attempting to register:', email);
-    
+
     // Create user with email and password
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
@@ -66,9 +68,9 @@ export const registerUser = async (name, email, password) => {
     console.log('Registration successful!');
     return { success: true, user };
 
-      } catch (error) {
+  } catch (error) {
     //console.error('Registration error details:', error);
-    
+
     // Map Firebase errors to translation keys
     const errorMap = {
       'auth/network-request-failed': 'errors.networkError',
@@ -76,9 +78,9 @@ export const registerUser = async (name, email, password) => {
       'auth/invalid-email': 'errors.invalidEmail',
       'auth/weak-password': 'errors.weakPassword',
     };
-    
+
     const errorKey = errorMap[error.code] || 'errors.unknownError';
-    
+
     return { success: false, error: error.code, errorKey };
   }
 };
@@ -87,9 +89,9 @@ export const loginUser = async (email, password) => {
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     return { success: true, user: userCredential.user };
-   } catch (error) {
+  } catch (error) {
     //console.error('Login error:', error);
-    
+
     const errorMap = {
       'auth/network-request-failed': 'errors.networkError',
       'auth/wrong-password': 'errors.wrongPassword',
@@ -97,34 +99,38 @@ export const loginUser = async (email, password) => {
       'auth/invalid-email': 'errors.invalidEmail',
       'auth/too-many-requests': 'errors.tooManyRequests',
     };
-    
+
     const errorKey = errorMap[error.code] || 'errors.unknownError';
-    
+
     return { success: false, error: error.code, errorKey };
   }
 };
 
 export const signInWithGoogle = async (idToken) => {
   try {
-    console.log('Attempting Google sign-in with token...');
-    
-    // Create credential with Google ID token
-    const credential = GoogleAuthProvider.credential(idToken);
-    
-    // Sign in with credential
-    const userCredential = await signInWithCredential(auth, credential);
+
+    let userCredential;
+    if (Platform.OS === 'web') {
+      const provider = new GoogleAuthProvider();
+      userCredential = await signInWithPopup(auth, provider);
+    } else {
+      // Create credential with Google ID token
+      const credential = GoogleAuthProvider.credential(idToken);
+      // Sign in with credential
+      userCredential = await signInWithCredential(auth, credential);
+    }
     const user = userCredential.user;
-    
+
     console.log('Google sign-in successful:', user.uid);
-    
+
     // Check if user document exists
     const userDocRef = doc(db, 'users', user.uid);
     const userDoc = await getDoc(userDocRef);
-    
+
     // If new user, create their document
     if (!userDoc.exists()) {
       console.log('Creating new user document for Google user...');
-      
+
       await setDoc(userDocRef, {
         username: user.email?.split('@')[0] || 'user',
         email: user.email,
@@ -140,16 +146,16 @@ export const signInWithGoogle = async (idToken) => {
         pointsHistory: [],
         todayMood: null,
       });
-      
+
       await new Promise(resolve => setTimeout(resolve, 500));
       console.log('Google user document created');
     }
-    
+
     return { success: true, user, isNewUser: !userDoc.exists() };
-    
+
   } catch (error) {
     console.error('Google sign-in error:', error);
-    
+
     const errorMap = {
       'auth/account-exists-with-different-credential': 'errors.accountExistsWithDifferentCredential',
       'auth/invalid-credential': 'errors.invalidCredential',
@@ -158,9 +164,9 @@ export const signInWithGoogle = async (idToken) => {
       'auth/user-not-found': 'errors.userNotFound',
       'auth/network-request-failed': 'errors.networkError',
     };
-    
+
     const errorKey = errorMap[error.code] || 'errors.unknownError';
-    
+
     return { success: false, error: error.message, errorKey };
   }
 };
@@ -203,7 +209,7 @@ export const updateUserData = async (userId, data) => {
     // Using setDoc with merge instead of updateDoc,
     // creates the document if it doesn't exist, or updates if it does
     await setDoc(doc(db, 'users', userId), removeUndefined(data), { merge: true });
-    
+
     console.log('User data updated successfully');
     return { success: true };
   } catch (error) {
@@ -221,7 +227,7 @@ export const saveHabits = async (userId, habits) => {
       console.error('User not authenticated');
       return { success: false, error: 'Not authenticated' };
     }
-    
+
     // Clean undefined values from each habit
     const cleanedHabits = habits.map(habit => {
       const cleaned = {};
@@ -232,7 +238,7 @@ export const saveHabits = async (userId, habits) => {
       });
       return cleaned;
     });
-    
+
     await updateDoc(doc(db, 'users', userId), {
       userHabits: cleanedHabits,
       updatedAt: serverTimestamp()
@@ -276,7 +282,7 @@ export const getMoodHistory = async (userId) => {
   try {
     const moodsRef = collection(db, 'users', userId, 'moods');
     const querySnapshot = await getDocs(query(moodsRef));
-    
+
     const moods = {};
     querySnapshot.forEach((doc) => {
       const data = doc.data();
@@ -285,7 +291,7 @@ export const getMoodHistory = async (userId) => {
         moods[date] = data;
       }
     });
-    
+
     return { success: true, data: moods };
   } catch (error) {
     console.error('Get mood history error:', error);
@@ -313,12 +319,12 @@ export const getReflections = async (userId) => {
   try {
     const reflectionsRef = collection(db, 'users', userId, 'reflections');
     const querySnapshot = await getDocs(query(reflectionsRef));
-    
+
     const reflections = [];
     querySnapshot.forEach((doc) => {
       reflections.push({ id: doc.id, ...doc.data() });
     });
-    
+
     return { success: true, data: reflections };
   } catch (error) {
     console.error('Get reflections error:', error);
@@ -355,12 +361,12 @@ export const getWorryEntries = async (userId) => {
   try {
     const worriesRef = collection(db, 'users', userId, 'worries');
     const querySnapshot = await getDocs(query(worriesRef));
-    
+
     const worries = [];
     querySnapshot.forEach((doc) => {
       worries.push({ id: doc.id, ...doc.data() });
     });
-    
+
     return { success: true, data: worries };
   } catch (error) {
     console.error('Get worries error:', error);
@@ -397,14 +403,14 @@ export const updatePoints = async (userId, points, level, pointsHistory) => {
 
 export const ensureAuth = async () => {
   if (auth.currentUser) return true;
-  
+
   // Wait up to 2 seconds for auth to initialize
   return new Promise((resolve) => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       unsubscribe();
       resolve(!!user);
     });
-    
+
     setTimeout(() => {
       unsubscribe();
       resolve(false);
@@ -415,7 +421,7 @@ export const ensureAuth = async () => {
 export default function firebaseService() {
   return (
     <>
-     
+
     </>
   );
 }

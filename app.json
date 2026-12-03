@@ -28,20 +28,26 @@
       "expo-audio",
       "expo-asset",
       [
-      "expo-navigation-bar",
-      {
-        "visibility":"hidden"
-      }
-    ],
-     // [
-        //"expo-splash-screen",
-       // {
-       //   "image": "./assets/images/splash-icon.png",
-       //   "resizeMode": "contain",
-       //   "backgroundColor": "#dbe7d3"
+        "expo-navigation-bar",
+        {
+          "visibility": "hidden"
+        }
+      ],
+      // [
+      //"expo-splash-screen",
+      // {
+      //   "image": "./assets/images/splash-icon.png",
+      //   "resizeMode": "contain",
+      //   "backgroundColor": "#dbe7d3"
       //  }
-     // ],
-      "react-native-bootsplash"
+      // ],
+      //"react-native-bootsplash",
+      [
+        "./plugins/withWindowsCmake",
+        {
+          "cmakeVersion": "4.1.2"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
