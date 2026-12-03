@@ -185,6 +185,7 @@ export default function PointsHistory() {
          <ImageBackground 
             source={require('../../assets/images/canola.jpg')}
             style={styles.backgroundImage}
+            imageStyle={styles.backgroundImageInner}
             resizeMode="cover"
           >
          <View style={styles.pointsCard}>
@@ -475,6 +476,11 @@ const styles = StyleSheet.create({
      //fontStyle: 'italic',
     },
     backgroundImage: {
-        width: '100%'
+        width: '100%',
+        overflow: 'hidden',
+    },
+    backgroundImageInner: {
+        width: '100%',
+        height: '100%',
     },
 });

@@ -47,3 +47,5 @@ app-example
 /diagrams
 assets/pictures/diplomatiki-screenshots/σταρτ.png
 /assets/pictures/diplomatiki-screenshots
+app/screens-showcase.jsx
+app/figma-showcase.jsx

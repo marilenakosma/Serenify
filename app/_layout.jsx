@@ -81,7 +81,7 @@ function RootLayoutNav() {
       let shouldNavigate = false;
       let targetRoute = '';
 
-      if (segments[0] === 'figma-showcase') {
+      if (segments[0] === 'figma-showcase' || segments[0] === 'screens-showcase') {
         return;
       }
 

@@ -125,6 +125,7 @@ const getPhaseText = () => {
             autoPlay={false}
             //loop={true}
             style={styles.animation}
+            webStyle={styles.animation}
           />
 
             <ThemedText style={styles.durationText}>

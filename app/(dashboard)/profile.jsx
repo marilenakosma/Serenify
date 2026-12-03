@@ -1,4 +1,4 @@
-import { FlatList, StyleSheet, View,ImageBackground } from "react-native";
+import { FlatList, Platform, StyleSheet, View,ImageBackground } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BackButton from "../../components/BackButton";
 import Spacer from "../../components/Spacer";
@@ -99,7 +99,7 @@ const profile = () => {
 
     return (
         <ThemedView style={styles.container}>
-            <LanguagePicker/>
+            <LanguagePicker style={Platform.OS === 'web' ? { top: 14 } : undefined}/>
              <SafeAreaView style={styles.safeArea}> 
                <View style={styles.header}> 
                  <BackButton style={{backgroundColor: '#f1f5eeff'}} route="/(dashboard)"/>
@@ -120,6 +120,7 @@ const profile = () => {
                  <ImageBackground 
                             source={require('../../assets/images/canola.jpg')}
                             style={styles.backgroundImage}
+                            imageStyle={styles.backgroundImageInner}
                             resizeMode="cover"
                           >
                 <View style={styles.pointsCard}>
@@ -206,6 +207,14 @@ const styles = StyleSheet.create({
       paddingHorizontal: 10,
       paddingVertical: 10,
       backgroundColor: '#f1f5eeff',
+    },
+    backgroundImage: {
+      width: '100%',
+      overflow: 'hidden',
+    },
+    backgroundImageInner: {
+      width: '100%',
+      height: '100%',
     },
     userSection: {
         alignItems: 'center',

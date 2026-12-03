@@ -108,10 +108,11 @@ const getPhaseText = () => {
           </ThemedText>
 
           <LottieView
-            source={require('../../assets/animations/Meditation.json')} 
+            source={require('../../assets/animations/Meditation.json')}
             autoPlay={false}
             //loop={true}
             style={styles.animation}
+            webStyle={styles.animation}
           />
 
           <ThemedText  style={styles.durationText}>

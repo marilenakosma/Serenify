@@ -1,6 +1,8 @@
-import { Dimensions } from "react-native";
+import { Dimensions, Platform } from "react-native";
 
-const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+const { width: rawWidth, height: rawHeight } = Dimensions.get('window');
+const screenWidth = Platform.OS === 'web' ? Math.min(rawWidth, 390) : rawWidth;
+const screenHeight = Platform.OS === 'web' ? Math.min(rawHeight, 844) : rawHeight;
 
 export const ResponsiveDimensions = {
     screenWidth,

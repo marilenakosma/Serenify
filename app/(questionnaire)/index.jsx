@@ -43,10 +43,11 @@ const Questionnaire = () => {
         </ThemedText>
 
           <LottieView
-                source={require('../../assets/animations/Dog.json')} 
+                source={require('../../assets/animations/Dog.json')}
                // autoPlay
                 //loop={true}
                 style={styles.animation}
+                webStyle={{ width: 250, height: 250 }}
               />
        
         <ThemedText style={styles.description}>

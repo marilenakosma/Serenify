@@ -275,6 +275,7 @@ const Register = () => {
             </SafeAreaView>
 
             <KeyboardAwareScrollView
+                style={{ flex: 1, width: '100%' }}
                 contentContainerStyle={styles.container}
                 enableOnAndroid={true}
                 extraScrollHeight={30}
@@ -467,6 +468,7 @@ export default Register;
 const styles = StyleSheet.create({
     container: {
         flexGrow: 1,
+        width: '100%',
         alignItems: 'center',
         backgroundColor: "white",
         paddingHorizontal: 32,

@@ -1,5 +1,5 @@
 import { useState,useEffect } from "react";
-import { FlatList, ImageBackground, ScrollView, 
+import { FlatList, ImageBackground, Platform, ScrollView, 
   StyleSheet, View,TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Angry from "../../assets/images/storm.png";
@@ -220,6 +220,7 @@ useEffect(() => {
           <ImageBackground 
             source={require('../../assets/images/field-alt.png')}
             style={styles.backgroundImage}
+            imageStyle={styles.backgroundImageInner}
             resizeMode="cover"
           >
             {/* Optional overlay for better text readability */}
@@ -347,11 +348,13 @@ const styles = StyleSheet.create({
     },
     backgroundImage: {
         width: '100%',
-        minHeight: 320,
+        minHeight: Platform.OS === 'web' ? 250 : 320,
         justifyContent: 'center',
-        //borderTopLeftRadius: 25,
-       // borderTopRightRadius: 25,
-       // overflow: 'hidden', 
+        overflow: 'hidden',
+    },
+    backgroundImageInner: {
+        width: '100%',
+        height: '100%',
     },
     overlay: {
         //backgroundColor: 'rgba(0, 0, 0, 0.3)', // Dark overlay for text readability
